@@ -127,23 +127,26 @@ int main(void)
 	vc_engine_t e;
 	memset(&e, 0, sizeof(e));
 
-	/* --- Preset: hanya 3 (cute_droid, chipmunk, custom) --- */
+	/* --- Preset: hanya 4 (cute_droid, chipmunk, alien, custom) --- */
 	vc_params_t p;
 	CHECK(vc_preset_get("cute_droid", &p) &&
-		      p.pitch_semitones == 3.0f &&
-		      p.formant_semitones == 3.0f && p.mix == 1.0f &&
+		      p.pitch_semitones == 8.0f &&
+		      p.formant_semitones == 8.0f && p.mix == 1.0f &&
 		      p.gain_db == 0.0f && p.window_ms == 40,
-	      "preset cute_droid +3/+3");
-	CHECK(vc_preset_get("droid", &p) && p.pitch_semitones == 3.0f,
+	      "preset cute_droid +8/+8");
+	CHECK(vc_preset_get("droid", &p) && p.pitch_semitones == 8.0f,
 	      "preset alias droid = cute_droid");
 	CHECK(vc_preset_get("chipmunk", &p) && p.pitch_semitones == 8.0f &&
 		      p.formant_semitones == 4.0f,
 	      "preset chipmunk +8/+4");
+	CHECK(vc_preset_get("alien", &p) && p.pitch_semitones == 5.0f &&
+		      p.formant_semitones == -5.0f && p.mix == 1.0f &&
+		      p.gain_db == 0.0f,
+	      "preset alien +5/-5");
 	CHECK(!vc_preset_get("custom", &p), "preset custom bukan preset");
 	CHECK(!vc_preset_get("normal", &p), "preset normal sudah dihapus");
 	CHECK(!vc_preset_get("berat", &p), "preset berat sudah dihapus");
 	CHECK(!vc_preset_get("robot", &p), "preset robot sudah dihapus");
-	CHECK(!vc_preset_get("alien", &p), "preset alien sudah dihapus");
 	CHECK(!vc_preset_get("deep", &p), "preset deep sudah dihapus");
 	CHECK(!vc_preset_get("tidak-ada", &p), "preset tak dikenal ditolak");
 	CHECK(!vc_preset_get(NULL, &p), "preset NULL ditolak");
@@ -189,37 +192,57 @@ int main(void)
 	CHECK(memcmp(buf, orig, N * sizeof(float)) == 0,
 	      "mix 0: output identik dengan input");
 
-	/* --- 3. Cute Droid: 440 Hz -> ~523 Hz, subharmonik kecil --- */
+	/* --- 3. Cute Droid: 440 Hz -> ~698 Hz, subharmonik kecil --- */
 	fill_sine(buf, N, 48000, 440.0, 0.5);
 	vc_preset_get("cute_droid", &p);
 	vc_engine_set_params(&e, &p);
 	vc_engine_reset(&e);
 	process_all(&e, buf, N, 1);
 	double f_droid = estimate_freq(buf, N, 48000);
-	double sub_droid = subharmonic_ratio(buf, N, 48000, 523.25);
+	double sub_droid = subharmonic_ratio(buf, N, 48000, 698.46);
 	CHECK(!has_nan_inf(buf, N), "cute_droid: tanpa NaN/Inf");
 	CHECK(peak(buf, N) <= 1.0f, "cute_droid: peak <= 1.0 (%.3f)",
 	      peak(buf, N));
 	CHECK(rms(buf, N, N / 5) > 0.05, "cute_droid: RMS cukup (%.3f)",
 	      rms(buf, N, N / 5));
-	CHECK(f_droid > 480.0 && f_droid < 570.0,
-	      "cute_droid: frekuensi ~523 Hz, terukur %.0f Hz", f_droid);
+	CHECK(f_droid > 640.0 && f_droid < 760.0,
+	      "cute_droid: frekuensi ~698 Hz, terukur %.0f Hz", f_droid);
 	CHECK(sub_droid < 0.05,
-	      "cute_droid: rasio subharmonik %.3f (< 0.05, mesin lama 0.06)",
+	      "cute_droid: rasio subharmonik %.3f (< 0.05, mesin lama 0.24 di +9)",
 	      sub_droid);
-	printf("info: cute_droid 440 Hz -> %.0f Hz (target ~523 Hz), subharmonik %.3f\n",
+	printf("info: cute_droid 440 Hz -> %.0f Hz (target ~698 Hz), subharmonik %.3f\n",
 	       f_droid, sub_droid);
 
-	/* --- 3b. Cute Droid dari 180 Hz (suara asli user) -> ~214 Hz --- */
+	/* --- 3b. Cute Droid dari 180 Hz (suara asli user) -> ~285 Hz --- */
 	fill_sine(buf, N, 48000, 180.0, 0.5);
 	vc_preset_get("cute_droid", &p);
 	vc_engine_set_params(&e, &p);
 	vc_engine_reset(&e);
 	process_all(&e, buf, N, 1);
 	double f_180 = estimate_freq(buf, N, 48000);
-	CHECK(f_180 > 190.0 && f_180 < 240.0,
-	      "cute_droid 180 Hz -> ~214 Hz, terukur %.0f Hz", f_180);
-	printf("info: cute_droid 180 Hz -> %.0f Hz (target ~214 Hz)\n", f_180);
+	CHECK(f_180 > 260.0 && f_180 < 315.0,
+	      "cute_droid 180 Hz -> ~285 Hz, terukur %.0f Hz", f_180);
+	printf("info: cute_droid 180 Hz -> %.0f Hz (target ~285 Hz)\n", f_180);
+
+	/* --- 3c. Alien: 440 Hz -> ~587 Hz, subharmonik kecil --- */
+	fill_sine(buf, N, 48000, 440.0, 0.5);
+	vc_preset_get("alien", &p);
+	vc_engine_set_params(&e, &p);
+	vc_engine_reset(&e);
+	process_all(&e, buf, N, 1);
+	double f_alien = estimate_freq(buf, N, 48000);
+	double sub_alien = subharmonic_ratio(buf, N, 48000, 587.33);
+	CHECK(!has_nan_inf(buf, N), "alien: tanpa NaN/Inf");
+	CHECK(peak(buf, N) <= 1.0f, "alien: peak <= 1.0 (%.3f)",
+	      peak(buf, N));
+	CHECK(rms(buf, N, N / 5) > 0.05, "alien: RMS cukup (%.3f)",
+	      rms(buf, N, N / 5));
+	CHECK(f_alien > 540.0 && f_alien < 640.0,
+	      "alien: frekuensi ~587 Hz, terukur %.0f Hz", f_alien);
+	CHECK(sub_alien < 0.05,
+	      "alien: rasio subharmonik %.3f (< 0.05)", sub_alien);
+	printf("info: alien 440 Hz -> %.0f Hz (target ~587 Hz), subharmonik %.3f\n",
+	       f_alien, sub_alien);
 
 	/* --- 4. Chipmunk: 440 Hz -> ~698 Hz --- */
 	fill_sine(buf, N, 48000, 440.0, 0.5);

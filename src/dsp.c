@@ -516,8 +516,8 @@ bool vc_preset_get(const char *name, vc_params_t *out)
 
 	/* Default: Cute Droid. */
 	vc_params_t p = {
-		.pitch_semitones = 3.0f,
-		.formant_semitones = 3.0f,
+		.pitch_semitones = 8.0f,
+		.formant_semitones = 8.0f,
 		.mix = 1.0f,
 		.gain_db = 0.0f,
 		.window_ms = VC_WINDOW_DEFAULT_MS,
@@ -525,17 +525,31 @@ bool vc_preset_get(const char *name, vc_params_t *out)
 
 	if (strcmp(name, "cute_droid") == 0 ||
 	    strcmp(name, "droid") == 0) {
-		/* Cute Droid ala CapCut — terukur dari video 2026-12-10:
-		 * suara asli ~175-180 Hz, hasil CapCut ~200-220 Hz
-		 * (median ~212-219 Hz) = +3 semitone. Formant +3 (tilt
-		 * tambahan; formant utama sudah ikut +3 lewat resample).
-		 * Tanpa AM, tanpa echo — kesan robotik di mesin lama
-		 * datang dari delay-line + AM, keduanya sudah dibuang. */
+		/* Cute Droid — DIUBAH 2026-12-10 dari +3/+3 menjadi
+		 * +8/+8 atas permintaan Andrianto setelah mencoba mesin
+		 * WSOLA. Alasan: +3 memang cocok dengan pengukuran
+		 * CapCut (~180 Hz -> ~210 Hz), tapi dengan WSOLA yang
+		 * halus, pitch +8 sudah tidak lagi robotik seperti di
+		 * delay-line lama (di sana +9 terdengar cempreng kasar
+		 * dan subharmonik 0.24). Di WSOLA, +8 memberi kesan
+		 * cempreng imut yang dicari user — 180 Hz -> ~285 Hz,
+		 * 440 Hz -> ~698 Hz — dengan subharmonik tetap ~0.001.
+		 * Formant +8: tilt tambahan paling terang, sejalan
+		 * dengan pitch. Tanpa AM, tanpa echo. */
 	} else if (strcmp(name, "chipmunk") == 0) {
 		p.pitch_semitones = 8.0f;
 		p.formant_semitones = 4.0f;
+	} else if (strcmp(name, "alien") == 0) {
+		/* Alien: pitch naik (+5) tapi formant turun (-5).
+		 * Suara tinggi tapi rongga suara terdengar besar/gelap
+		 * — kombinasi yang tidak wajar, jadi terasa "alien".
+		 * Berbeda jelas dari Cute Droid (+8/+8, terang) dan
+		 * Chipmunk (+8/+4, cempreng): pitch Alien lebih rendah,
+		 * dan tilt-nya negatif. Tanpa AM, tanpa echo. */
+		p.pitch_semitones = 5.0f;
+		p.formant_semitones = -5.0f;
 	} else {
-		/* "custom", "normal", "berat", "robot", "alien", "deep"
+		/* "custom", "normal", "berat", "robot", "deep"
 		 * dan nama lain: bukan preset lagi (dihapus di v2). */
 		return false;
 	}

@@ -103,17 +103,25 @@ blok 480 sampel seperti OBS:
 
 | | Mesin lama (delay-line) | Mesin baru (WSOLA) |
 |---|---|---|
-| Sine 440 Hz → Cute Droid (target ~523 Hz) | ~488 Hz | **523 Hz** |
-| Sine 180 Hz → Cute Droid (target ~214 Hz) | — | **214 Hz** |
+| Sine 440 Hz → Cute Droid (target ~698 Hz) | ~488 Hz | **698 Hz** |
+| Sine 180 Hz → Cute Droid (target ~285 Hz) | — | **286 Hz** |
 | Sine 440 Hz → Chipmunk (target ~698 Hz) | ~653 Hz | **698 Hz** |
-| Speech 180 Hz → Cute Droid | pitch terukur **119 Hz** (autocorrelation terkunci ke subharmonik!) | **214 Hz** |
+| Sine 440 Hz → Alien (target ~587 Hz) | — | **588 Hz** |
+| Speech 180 Hz → Cute Droid | pitch terukur **119 Hz** (autocorrelation terkunci ke subharmonik!) | **286 Hz** |
 | Speech 180 Hz → Chipmunk (target 286 Hz) | pitch terukur **159 Hz** | **286 Hz** |
+| Speech 180 Hz → Alien (target ~240 Hz) | — | **240 Hz** |
 | Rasio subharmonik (F0/2 vs F0), sine | 0,24 di +9; 0,06 di +3 | **0,001** |
 | Rasio subharmonik, speech Cute Droid | 0,104 | **0,002** |
 | Tremolo (CV RMS blok-267) speech | 0,296 (dry: 0,205) | **0,238** (dry: 0,205 — hampir tidak ada tremolo tambahan) |
-| Audio CapCut 210 Hz → Cute Droid (target ~250 Hz) | — | **254 Hz**, centroid 1090 → 1197 Hz |
-| Audio asli 195 Hz → Cute Droid (target ~232 Hz) | — | **231 Hz**, centroid 1397 → 1505 Hz |
+| Audio CapCut 210 Hz → Cute Droid (target ~250 Hz, saat preset masih +3) | — | **254 Hz**, centroid 1090 → 1197 Hz |
+| Audio asli 195 Hz → Cute Droid (target ~232 Hz, saat preset masih +3) | — | **231 Hz**, centroid 1397 → 1505 Hz |
 | Latensi (cross-correlation noise) | ~6 ms | **~61 ms** |
+
+> Baris audio CapCut/asli di atas diukur saat Cute Droid masih
+> +3/+3. Dengan preset baru +8/+8, targetnya menjadi ~333 Hz
+> (dari 210 Hz) dan ~309 Hz (dari 195 Hz) — belum diukur ulang
+> dari audio asli karena presetnya berubah atas permintaan user
+> setelah tes dengar langsung.
 
 ### CPU dan latensi baru (jujur)
 
@@ -136,8 +144,11 @@ sedikit lebih berat, yang penting suaranya sesuai.
 
 ### Yang dihapus di v2
 
-- Preset Normal, Suara Berat, Robot, Alien, Deep Voice — **dihapus**.
-  Hanya ada 3 opsi: **Cute Droid, Chipmunk, Custom (manual)**.
+- Preset Normal, Suara Berat, Robot, Deep Voice — **dihapus**.
+  Hanya ada 4 opsi: **Cute Droid, Chipmunk, Alien, Custom (manual)**.
+  (Preset Alien lama dari v1 ikut terhapus di v2, lalu ditambahkan
+  lagi sebagai preset baru di v2.1 dengan definisi berbeda:
+  Pitch +5, Formant −5 — lihat tabel preset.)
 - Checkbox Robot (modulasi 50 Hz), Cute Droid AM (90 Hz), Echo —
   **dihapus**. Tidak ada lagi modulasi amplitudo robotik.
 - Bug lama yang ikut diperbaiki: di mesin lama, pitch 0 + efek lain
@@ -204,13 +215,19 @@ disebutkan supaya kamu tahu di mana DLL lama harus dihapus.
    and Output**. Kalau tidak, efeknya hanya terdengar di hasil
    rekaman/stream, bukan live di headphone.
 
-## Preset (hanya 3)
+## Preset (hanya 4)
 
 | Preset | Pitch | Formant | Keterangan |
 |---|---|---|---|
-| Cute Droid (ala CapCut) | +3 | +3 | Imut, cempreng, natural. Tanpa AM, tanpa echo. |
-| Chipmunk / Anak Kecil | +8 | +4 | Lebih tinggi, tetap halus. |
+| Cute Droid (ala CapCut) | +8 | +8 | Imut, cempreng, natural. Tanpa AM, tanpa echo. |
+| Chipmunk / Anak Kecil | +8 | +4 | Cempreng tinggi, tetap halus. |
+| Alien | +5 | −5 | Suara tinggi tapi gelap — timbre tidak wajar, terasa alien. |
 | Custom (manual) | sesuai slider | sesuai slider | Pitch −12…+12, Formant −12…+12, Mix, Gain. |
+
+Catatan: Cute Droid dan Chipmunk sekarang sama-sama Pitch +8 —
+bedanya di Formant (+8 vs +4), jadi Cute Droid lebih terang /
+lebih cempreng dari Chipmunk. Itu disengaja: setelah mencoba
+mesin WSOLA, Andrianto merasa +8/+8 yang pas untuk Cute Droid.
 
 Memilih preset langsung mengisi slider di panel sesuai nilai
 preset. Selama Preset bukan **Custom**, nilai preset selalu
@@ -224,7 +241,17 @@ Preset untuk meniru kesan filter **Cute Droid** di CapCut yang
 biasa dipakai Andrianto. Diukur dari video CapCut-nya sendiri:
 suara asli ~175–180 Hz, hasil CapCut konsisten ~200–220 Hz
 (median ~212–219 Hz) = **+3 semitone**. Karena itu preset ini
-pitch +3, formant +3, tanpa AM sama sekali.
+awalnya pitch +3, formant +3.
+
+**Tapi setelah mencoba mesin WSOLA, Andrianto meminta +8/+8.**
+Alasannya: di mesin lama (delay-line), pitch +9 terdengar robotik
+dan cempreng kasar karena subharmonik kuat (0,24). Di mesin
+WSOLA yang halus, pitch +8 sudah tidak lagi robotik
+(subharmonik ~0,001) — dan +8/+8 memberi kesan cempreng imut
+yang dicari, yang tidak didapat dari +3/+3. Jadi nilai akhir
+preset ini adalah pilihan user berdasarkan tes dengar langsung
+dengan WSOLA, bukan lagi angka pengukuran CapCut mentah-mentah.
+180 Hz → ~285 Hz, 440 Hz → ~698 Hz (terukur di test).
 
 **Cara pakai:** di panel Filter, pilih Preset **"Cute Droid (ala
 CapCut)"**. Selesai — tidak ada langkah lain.
@@ -233,28 +260,40 @@ CapCut)"**. Selesai — tidak ada langkah lain.
 
 | Properti | Nilai |
 |---|---|
-| Pitch | +3 semitone |
-| Formant | +3 |
+| Pitch | +8 semitone |
+| Formant | +8 |
 | Mix efek | 100% |
 | Gain | 0 dB |
 | Grain | 40 ms (default) |
+
+## Preset Alien
+
+Preset baru: pitch naik **+5** tapi formant turun **−5**.
+Suara jadi tinggi, tapi rongga suaranya terdengar besar dan
+gelap — kombinasi yang tidak wajar, jadi terasa "alien".
+Berbeda jelas dari Cute Droid (+8/+8, terang) dan Chipmunk
+(+8/+4, cempreng): pitch Alien lebih rendah, dan tilt-nya
+negatif, bukan positif. Tanpa AM, tanpa echo — kesan aliennya
+datang dari ketidakcocokan pitch vs formant, bukan dari
+modulasi robot.
 
 > ⚠️ **Catatan jujur:** ini masih **DSP (WSOLA), bukan AI voice
 > conversion seperti CapCut**. CapCut memakai proses
 > proprietary/AI yang tidak bisa ditiru 1:1 dengan DSP.
 > Bedanya dengan mesin lama: pitch-nya sekarang akurat
-> (180 → 214 Hz terukur, bukan 295 Hz), subharmonik hampir
-> hilang (0,002 vs 0,104), dan tidak ada tremolo robotik.
-> Timbre-nya jauh lebih dekat ke CapCut, tapi **tidak akan
-> identik 100%**. Kalau masih terasa terlalu terang, turunkan
-> Formant ke +2 lewat Custom; kalau kurang imut, naikkan
-> Pitch ke +4.
+> (Cute Droid 180 → 285 Hz terukur; Alien 440 → 588 Hz),
+> subharmonik hampir hilang (0,001 vs 0,104), dan tidak ada
+> tremolo robotik. Timbre-nya jauh lebih dekat ke CapCut, tapi
+> **tidak akan identik 100%**. Kalau Cute Droid masih terasa
+> terlalu terang, turunkan Formant ke +6 lewat Custom; kalau
+> kurang imut, itu sudah di batas atas yang masih natural
+> untuk WSOLA.
 
 ## Properti
 
 | Properti | Rentang | Keterangan |
 |---|---|---|
-| Preset | daftar | Cute Droid, Chipmunk, Custom (manual) |
+| Preset | daftar | Cute Droid, Chipmunk, Alien, Custom (manual) |
 | Pitch | −12 s.d. +12 semitone | Naik = suara lebih tinggi, turun = lebih berat. Tanpa mengubah tempo bicara |
 | Formant | −12 s.d. +12 | "Warna" suara: tilt tambahan (lihat batasan) |
 | Mix efek | 0–100% | 0% = suara asli saja, 100% = efek penuh |
@@ -309,9 +348,10 @@ gcc -std=c17 -Wall -Wextra -O2 -I src src/dsp.c tests/test_dsp.c -lm -o /tmp/tes
 /tmp/test_dsp
 ```
 
-Hasil di VM ini: **140 checks, 0 failures**. Test ini memeriksa
-preset (hanya 3, yang lama ditolak), pitch naik/turun (frekuensi
-terukur akurat), rasio subharmonik < 0,05, passthrough pitch 0 /
+Hasil di VM ini: **145 checks, 0 failures**. Test ini memeriksa
+preset (hanya 4, yang lama ditolak), pitch naik/turun (frekuensi
+terukur akurat: Cute Droid 440 → 698 Hz, Alien 440 → 588 Hz),
+rasio subharmonik < 0,05, passthrough pitch 0 /
 Mix 0 = identitas persis, formant saja tidak mengacaukan
 frekuensi, stereo 44,1 kHz, dan stabilitas 100 blok berurutan.
 
@@ -321,7 +361,7 @@ frekuensi, stereo 44,1 kHz, dan stabilitas 100 blok berurutan.
 |---|---|
 | Plugin tidak muncul di daftar Filter | (1) DLL masih yang lama hasil build OBS 31 — hapus folder plugin lama di `%APPDATA%\obs-studio\plugins\obs-voice-changer\`, lalu install DLL baru hasil build OBS 33 di `C:\ProgramData\obs-studio\plugins\obs-voice-changer\`. (2) Struktur salah: di layout baru OBS 33, DLL harus di `...\obs-voice-changer\obs-voice-changer.dll`, di sebelah folder `data\` — bukan di `bin\64bit\` (itu layout lama). (3) Folder `data\` tidak ikut ke-copy — OBS 33 diam-diam melewatkan plugin kalau `data\` tidak ada; selalu copy satu folder plugin lengkap. (4) OBS belum di-restart setelah copy — tutup OBS dulu, baru buka lagi. (5) Pastikan DLL-nya Windows x64 hasil build OBS 33, bukan hasil build Linux. Kalau masih tidak muncul, cek log OBS (`Help → Log Files`) dan cari `voice-changer` / `Failed to load`. |
 | Suara tidak berubah | Filter terpasang di source yang salah (bukan mic); atau **Mix efek 0%**; atau Pitch 0 + Formant 0 (passthrough). Coba preset Chipmunk + Mix 100%. Kalau mau dengar live, nyalakan Audio Monitoring (lihat "Cara pakai" no. 5) — tanpa itu efek hanya ada di rekaman. |
-| Suara masih robotik | Pastikan DLL-nya **versi WSOLA (v2)** yang baru — DLL lama delay-line memang robotik dan tidak bisa diperbaiki dengan preset. Cek di panel: hanya ada 3 preset (Cute Droid, Chipmunk, Custom); kalau masih ada preset Robot / Normal / Deep Voice, itu DLL lama. Kalau sudah v2 tapi masih terasa robotik di pitch ekstrem, naikkan grain ke 60/80 ms. |
+| Suara masih robotik | Pastikan DLL-nya **versi WSOLA (v2)** yang baru — DLL lama delay-line memang robotik dan tidak bisa diperbaiki dengan preset. Cek di panel: hanya ada 4 preset (Cute Droid, Chipmunk, Alien, Custom); kalau masih ada preset Robot / Normal / Deep Voice, itu DLL lama. Kalau sudah v2 tapi masih terasa robotik di pitch ekstrem, naikkan grain ke 60/80 ms. |
 | Suara patah-patah | Naikkan grain ke 60/80 ms. Turunkan pitch mendekati 0. |
 | Suara pecah / clipping | Turunkan **Gain**, atau turunkan volume mic di OBS. Plugin memotong sinyal di ±1.0 supaya tidak meledak. |
 | Delay suara terasa | Itu latensi WSOLA (~65 ms di grain 40 ms). Turunkan grain ke 40 ms (default, paling kecil). Latensi di bawah 150 ms masih nyaman buat bicara. |
@@ -332,7 +372,8 @@ frekuensi, stereo 44,1 kHz, dan stabilitas 100 blok berurutan.
 1. **WSOLA, bukan AI voice conversion.** Suara diubah dengan
    time-stretch + resample dan overlap-add berbasis korelasi.
    Jauh lebih halus dari delay-line (subharmonik 0,002 vs 0,104;
-   pitch akurat 214 Hz vs 119 Hz terukur), tapi timbre-nya
+   pitch akurat: Cute Droid speech-like 286 Hz vs 119 Hz
+   terukur di mesin lama), tapi timbre-nya
    tidak akan identik 1:1 dengan filter AI CapCut.
 2. **Formant bukan formant shifting spektral sungguhan.**
    Formant utama ikut bergeser bersama pitch lewat resample
@@ -377,7 +418,7 @@ obs-voice-changer/
 ├── data/locale/en-US.ini     # nama plugin (Inggris)
 ├── data/locale/id-ID.ini     # nama plugin (Indonesia)
 ├── src/
-│   ├── plugin-main.c         # registrasi filter OBS, properti (3 preset), update, filter_audio
+│   ├── plugin-main.c         # registrasi filter OBS, properti (4 preset), update, filter_audio
 │   ├── plugin-support.h/.c.in# boilerplate template OBS
 │   ├── dsp.h                 # API engine WSOLA
 │   └── dsp.c                 # WSOLA time-stretch + resample, formant tilt, passthrough
@@ -412,24 +453,25 @@ obs-voice-changer/
 1. Ganti `website` di `buildspec.json` (saat ini masih
    `https://example.com` dari template) dengan URL repo GitHub-mu,
    dan isi `email` kalau mau.
-2. Push update ini ke GitHub repo **`obs-voice-chang-33`**
-   (repo OBS 33 — JANGAN repo lama `obs-voice-changer`),
+2. Push update ini ke GitHub repo **`VOICE-CHANGE-33`**
+   (repo yang terakhir dipakai user — JANGAN repo lama
+   `obs-voice-changer` atau `obs-voice-chang-33`),
    copy isi folder project ke root repo, commit, push,
    download DLL Windows x64 **yang baru** dari **Actions** —
    jangan pakai artifact lama.
 3. **Hapus dulu** folder plugin lama, lalu install DLL baru di
    `C:\ProgramData\obs-studio\plugins\obs-voice-changer\`
    seperti di "Cara install". Tes di OBS 33 dengan mic asli:
-   pilih preset Cute Droid, Pitch harus +3, Formant +3.
+   pilih preset Cute Droid, Pitch harus +8, Formant +8.
 4. Kalau ada bug / suara aneh, catat preset + grain yang dipakai —
    info itu yang dibutuhkan untuk memperbaiki.
 
 ## Status build (jujur)
 
 - ✅ Engine WSOLA: di-build dan dites di VM Linux ini
-  (`gcc -std=c17 -Wall -Wextra`, 140 checks, 0 failures).
-  Sine 440 Hz → Cute Droid 523 Hz, Chipmunk 698 Hz;
-  speech 180 Hz → Cute Droid 214 Hz; subharmonik 0,001–0,002;
+  (`gcc -std=c17 -Wall -Wextra`, 145 checks, 0 failures).
+  Sine 440 Hz → Cute Droid 698 Hz, Chipmunk 698 Hz, Alien 588 Hz;
+  speech 180 Hz → Cute Droid 285 Hz; subharmonik 0,001–0,002;
   CPU stereo 48 kHz ~1,8% satu core; latensi terukur ~61 ms.
 - ✅ `src/plugin-main.c` + `src/dsp.c`: lolos cek sintaks
   terhadap header OBS 33.0.3 asli, tanpa warning.

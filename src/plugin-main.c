@@ -118,8 +118,8 @@ static void voice_changer_destroy(void *data)
 static void voice_changer_get_defaults(obs_data_t *settings)
 {
 	obs_data_set_default_string(settings, "preset", "cute_droid");
-	obs_data_set_default_double(settings, "pitch", 3.0);
-	obs_data_set_default_double(settings, "formant", 3.0);
+	obs_data_set_default_double(settings, "pitch", 8.0);
+	obs_data_set_default_double(settings, "formant", 8.0);
 	obs_data_set_default_double(settings, "mix", 100.0);
 	obs_data_set_default_double(settings, "gain", 0.0);
 	obs_data_set_default_int(settings, "window_ms", VC_WINDOW_DEFAULT_MS);
@@ -176,6 +176,7 @@ static obs_properties_t *voice_changer_get_properties(void *data)
 				     "cute_droid");
 	obs_property_list_add_string(preset, "Chipmunk / Anak Kecil",
 				     "chipmunk");
+	obs_property_list_add_string(preset, "Alien", "alien");
 	obs_property_list_add_string(preset, "Custom (manual)", "custom");
 
 	obs_properties_add_float_slider(props, "pitch", "Pitch (semitone)",

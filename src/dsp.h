@@ -161,9 +161,10 @@ void vc_engine_process(vc_engine_t *engine, float *const *channels,
 
 void vc_engine_free(vc_engine_t *engine);
 
-/* Helper: isi vc_params_t dengan preset bawaan. Hanya ada 3 preset:
- * "cute_droid", "chipmunk", "custom" (custom bukan preset, return
- * false). Alias "droid" = cute_droid. */
+/* Helper: isi vc_params_t dengan preset bawaan. Hanya ada 4 preset:
+ * "cute_droid" (+8/+8), "chipmunk" (+8/+4), "alien" (+5/-5),
+ * "custom" (custom bukan preset, return false). Alias "droid" =
+ * cute_droid. */
 bool vc_preset_get(const char *name, vc_params_t *out);
 
 #ifdef __cplusplus

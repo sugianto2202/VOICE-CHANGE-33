@@ -41,12 +41,13 @@ arbitrary cuts (unlike the delay-line). Formants shift with pitch
 no echo.
 
 Measured on this Linux VM (see `README_ID.md` for the full table):
-sine 440 Hz → Cute Droid **523 Hz** (was ~488 Hz), Chipmunk
-**698 Hz** (was ~653 Hz); speech-like 180 Hz → Cute Droid
-**214 Hz** (old engine measured 119 Hz — autocorrelation locked
-onto the subharmonic); subharmonic ratio **0.001–0.002** (was
-0.06–0.24); no added tremolo. Latency ~61 ms (measured by noise
-cross-correlation), CPU ~1.8% of one core (stereo 48 kHz).
+sine 440 Hz → Cute Droid **698 Hz** (was ~488 Hz), Chipmunk
+**698 Hz** (was ~653 Hz), Alien **588 Hz**; speech-like 180 Hz →
+Cute Droid **286 Hz** (old engine measured 119 Hz — autocorrelation
+locked onto the subharmonic), Alien **240 Hz**; subharmonic ratio
+**0.001–0.002** (was 0.06–0.24); no added tremolo. Latency ~61 ms
+(measured by noise cross-correlation), CPU ~1.8% of one core
+(stereo 48 kHz).
 
 Signalsmith Stretch (STFT phase vocoder) and PSOLA were evaluated
 and deliberately **not** used: the phase vocoder causes metallic
@@ -56,20 +57,30 @@ vendored here — pure C, no FFT, no AI. This is still DSP, not an
 AI voice conversion like CapCut's, so it will not be 1:1 identical
 — but it is far closer and far more natural than the delay-line.
 
-## Presets (only 3)
+## Presets (only 4)
 
-- **Cute Droid**, CapCut-style (+3 pitch, +3 formant, no AM) —
-  cute, squeaky, natural. Measured from the user's own CapCut
-  video: original ~180 Hz → CapCut ~210 Hz = +3 semitones.
-- **Chipmunk / Anak Kecil** (+8 pitch, +4 formant).
+- **Cute Droid**, CapCut-style (+8 pitch, +8 formant, no AM) —
+  cute, squeaky, natural. Originally +3 (measured from the user's
+  own CapCut video: original ~180 Hz → CapCut ~210 Hz = +3
+  semitones), but after trying the smooth WSOLA engine the user
+  asked for +8/+8 — at +8 the WSOLA engine stays smooth (no
+  subharmonic), and +8 gives the squeaky-cute character +3 did
+  not. Sine 440 Hz → 698 Hz, speech-like 180 Hz → 286 Hz.
+- **Chipmunk / Anak Kecil** (+8 pitch, +4 formant). Same pitch as
+  Cute Droid now; the difference is formant (+8 vs +4), so Cute
+  Droid sounds brighter / more squeaky than Chipmunk.
+- **Alien** (+5 pitch, −5 formant) — high voice but dark vocal
+  tract, an unnatural alien timbre, distinct from both Cute
+  Droid and Chipmunk. No AM.
 - **Custom (manual)**: Pitch −12…+12 semitones, Formant −12…+12
   (spectral tilt — not true spectral formant shifting, see
   `README_ID.md`), Mix 0–100%, Gain −12…+12 dB, Grain 40/60/80 ms.
 
-Old presets (Normal, Suara Berat, Robot, Alien, Deep Voice) and the
-Robot / Cute Droid AM / Echo toggles were removed in v2. Slider
-changes apply immediately, no OBS restart needed. Pitch 0 +
-Formant 0 is a clean passthrough.
+Old presets (Normal, Suara Berat, Robot, Deep Voice) and the
+Robot / Cute Droid AM / Echo toggles were removed in v2. (The
+old v1 Alien was removed in v2 and re-added here with a new
+definition, +5/−5.) Slider changes apply immediately, no OBS
+restart needed. Pitch 0 + Formant 0 is a clean passthrough.
 
 ## Build
 
@@ -85,7 +96,7 @@ only and uploads the artifact. DSP-only test (no OBS needed):
 
 ```bash
 gcc -std=c17 -Wall -Wextra -O2 -I src src/dsp.c tests/test_dsp.c -lm -o /tmp/test_dsp
-/tmp/test_dsp   # 140 checks, 0 failures on this VM
+/tmp/test_dsp   # 145 checks, 0 failures on this VM
 ```
 
 ## License
