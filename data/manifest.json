@@ -1,0 +1,16 @@
+{
+  "description": "Lightweight real-time voice changer audio filter for OBS Studio",
+  "display_name": "Voice Changer",
+  "has_banner": false,
+  "has_icon": false,
+  "id": "obs-voice-changer",
+  "long_description": "A lightweight, real-time voice changer audio filter for OBS Studio. Pitch -12..+12 semitones, presets including Cute Droid (CapCut-style), Chipmunk, Robot, Alien and Deep Voice. No AI, no FFT, 20 ms window by default.",
+  "name": "obs-voice-changer",
+  "os_arch": "windows-x64",
+  "urls": {
+    "repository": "https://github.com/sugianto2202/obs-voice-changer",
+    "support": "https://github.com/sugianto2202/obs-voice-changer/issues",
+    "website": "https://github.com/sugianto2202/obs-voice-changer"
+  },
+  "version": "1.0.0"
+}
